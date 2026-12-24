@@ -66,14 +66,8 @@
   display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap;
   padding: 10px 16px; background: var(--yolk);
 }
-.bar__who { font-weight: 700; }
+.bar__who { margin-right: 10px; font-weight: 650; }
 .bar__end { display: flex; align-items: center; gap: 6px; }
-.demo-bar { display: flex; justify-content: center; align-items: center; gap: 4px; padding: 6px 16px; background: var(--ink); color: var(--paper); --focus: var(--yolk); }
-.demo-bar__label { margin-right: 10px; font-weight: 650; }
-.demo-bar button { min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
-.demo-bar button:hover { background: var(--ink-2); }
-.demo-bar button[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
-.demo-bar b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--yolk); color: var(--ink); font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .demo-pill { min-height: 44px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--ink); font-size: 0.9rem; font-weight: 700; }
 .demo-pill span { text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
 .stations { display: flex; gap: 4px; }
@@ -81,12 +75,13 @@
 .stations a:hover { background: rgba(11, 16, 51, 0.1); }
 .stations a[aria-current='page'], .stations a.active { background: var(--ink); color: var(--paper); }
 @media (min-width: 720px) and (max-width: 919px) {
-  .bar .logo span { display: none; }
+  .bar .logo span, .bar__who { display: none; }
 }
 @media (max-width: 719px) {
   .bar { gap: 8px; }
   .bar__end { gap: 0; }
   .bar .link-btn { padding: 0 6px; }
+  .bar__who { display: none; }
   .bar .logo { font-size: 1.15rem; gap: 8px; }
   .bar .logo svg { width: 28px; height: 24px; }
   .demo-pill { font-size: 0; padding: 0 6px; box-shadow: none; }
@@ -100,9 +95,6 @@
   .shell { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .shell--solo { padding-bottom: 0; }
   .shell--solo .open-panel { bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .demo-bar { gap: 0; padding: 4px 6px; justify-content: space-between; }
-  .demo-bar__label { display: none; }
-  .demo-bar button { flex: 1 1 auto; padding: 0 8px; }
 }
 
 /* ---------- Order ---------- */

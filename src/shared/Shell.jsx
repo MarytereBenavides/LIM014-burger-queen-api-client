@@ -2,7 +2,6 @@ import { NavLink, Outlet } from 'react-router';
 import { useStore } from '../data/StoreContext.jsx';
 import { stationsFor } from '../domain/roles.js';
 import { useAuth } from '../modules/auth/AuthContext.jsx';
-import { DemoBar } from './DemoBar.jsx';
 import { Logo } from './Logo.jsx';
 import { useToast } from './Toast.jsx';
 
@@ -13,10 +12,14 @@ export function Shell() {
   const stations = stationsFor(user.role);
   const hasNav = stations.length > 1;
 
+  const leave = () => {
+    toast(null); // its Undo belongs to whoever is leaving
+    return signOut();
+  };
+
   return (
     <div className={hasNav ? 'shell' : 'shell shell--solo'}>
       <a className="skip" href="#content">Skip to content</a>
-      {store.isDemo && <DemoBar />}
       <header className="bar">
         <Logo />
         {hasNav && (
@@ -37,8 +40,8 @@ export function Shell() {
               Demo data <span>Reset</span>
             </button>
           )}
-          {!store.isDemo && <span className="bar__who">{user.name}</span>}
-          <button type="button" className="link-btn" onClick={signOut}>Sign out</button>
+          <span className="bar__who">{user.name}</span>
+          <button type="button" className="link-btn" onClick={leave}>Sign out</button>
         </div>
       </header>
       <main id="content" tabIndex={-1}>

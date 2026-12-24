@@ -10,7 +10,7 @@ It started in 2021 as a pair project at [Laboratoria](https://www.laboratoria.la
 
 **[Open the live demo](https://lim-014-burger-queen-api-client.vercel.app)** and choose who you are. It needs no account and no server: the data is made up and stays in your browser.
 
-To follow one order, start as the **Cashier** and send it, then press **Cook** at the top and mark it ready, then press **Waiter** and hand it over. To see it arrive live, open the cashier and the cook in two tabs.
+To follow one order, start as the **Cashier** and send it. **Sign out** takes you back to choose again: enter as the **Cook** and mark it ready, then as the **Waiter** and hand it over. To see it arrive live, open the cashier and the cook in two tabs.
 
 The sign-in form works too. The password is `demo` for all four.
 
@@ -27,7 +27,7 @@ The sign-in form works too. The password is `demo` for all four.
 - **Kitchen:** orders from oldest to newest, each with a timer. The ticket turns yellow at 5 minutes and red at 10.
 - **Pickup:** customer names large enough to read from across the counter, with how long each order took to cook.
 - **Admin:** add, edit and delete products and staff.
-- **Roles:** each person opens only their own station, even by typing the address of another one.
+- **Roles:** the cashier, the cook and the waiter see only their own station, even by typing the address of another one. The admin sees them all.
 - **Undo:** marking an order ready, delivered or canceled can be taken back. A canceled order keeps its record.
 
 | Kitchen | Pickup |

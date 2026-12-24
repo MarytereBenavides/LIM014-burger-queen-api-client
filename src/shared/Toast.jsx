@@ -3,11 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 const ToastContext = createContext(() => {});
 export const useToast = () => useContext(ToastContext);
 
-/** One message at a time, with an optional way back: toast('Order ready', { undo }). */
+/** One message at a time, with an optional way back: toast('Order ready', { undo }). toast(null) clears it. */
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
   const show = useCallback((message, { undo, tone = 'ok' } = {}) => {
-    setToast({ message, undo, tone, key: Date.now() });
+    setToast(message && { message, undo, tone, key: Date.now() });
   }, []);
 
   useEffect(() => {

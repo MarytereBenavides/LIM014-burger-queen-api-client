@@ -43,9 +43,12 @@ export function AuthProvider({ children }) {
 
 /** Route guard. With `station`, only who works there gets in, and the rest go to their own screen. */
 export function RequireAuth({ station }) {
+  const store = useStore();
   const { user } = useAuth();
   const location = useLocation();
   if (user === undefined) return <Loading what="your session" />;
+  // In the demo, the first page is where a role is chosen.
+  if (!user && store.isDemo) return <Navigate to="/" replace />;
   if (!user) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
   if (station && !canOpen(user.role, station)) return <Navigate to={homeOf(user.role)} replace />;
   return <Outlet />;

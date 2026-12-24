@@ -19,12 +19,16 @@ async function signIn(user, email = 'cashier@demo.test', password = 'demo') {
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
-const becomes = async (user, role) => user.click(await screen.findByRole('button', { name: new RegExp(`^${role}`) }));
+const startAs = async (user, role) => user.click(await screen.findByRole('button', { name: new RegExp(`^${role}`) }));
+const changeTo = async (user, role) => {
+  await user.click(screen.getByRole('button', { name: 'Sign out' }));
+  await startAs(user, role);
+};
 const ticket = (name) => screen.queryByRole('listitem', { name: `Order for ${name}` });
 
 describe('signing in', () => {
   it('asks for a session, explains a wrong password, and returns to the page that was asked for', async () => {
-    const { user } = start('/kitchen');
+    const { user } = start('/kitchen', { ...createDemoStore(), isDemo: false });
     await signIn(user, 'cook@demo.test', 'nope');
     expect(await screen.findByRole('alert')).toHaveTextContent('That password is not right');
     await user.clear(screen.getByLabelText('Email'));
@@ -34,13 +38,12 @@ describe('signing in', () => {
   });
 
   it('really ends the session on sign out', async () => {
-    const { user, store } = start('/cashier');
+    const { user, store } = start('/sign-in', { ...createDemoStore(), isDemo: false });
     await signIn(user);
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Start your shift' })).toBeInTheDocument();
     expect(await store.currentUser()).toBeNull();
   });
-
 });
 
 describe('roles', () => {
@@ -67,10 +70,20 @@ describe('roles', () => {
     'one press on the first page starts the demo as %s',
     async (role, title) => {
       const { user } = start('/');
-      await becomes(user, role);
+      await startAs(user, role);
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
     },
   );
+
+  it.each(['Cashier', 'Cook', 'Waiter'])('the %s sees nothing of the other roles until they sign out', async (role) => {
+    const { user } = start('/');
+    await startAs(user, role);
+    await screen.findByRole('button', { name: 'Sign out' });
+    expect(screen.queryByRole('button', { name: /^(Cashier|Cook|Waiter|Admin)/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^(Order|Kitchen|Pickup|Admin)$/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('region', { name: 'Try the demo as' })).toBeInTheDocument();
+  });
 
   it('brings back the sample account of a role that has nobody left', async () => {
     const store = createDemoStore();
@@ -81,7 +94,7 @@ describe('roles', () => {
 
 describe('an order from the counter to the customer', () => {
   it('goes from the cashier to the cook to the waiter', async () => {
-    const { user, store } = start('/cashier');
+    const { user, store } = start('/sign-in');
     await signIn(user);
     await user.click(await screen.findByRole('button', { name: 'Lunch & dinner' }));
     await user.click(screen.getByRole('button', { name: /^Add Classic burger/ }));
@@ -96,14 +109,13 @@ describe('an order from the counter to the customer', () => {
     expect(await screen.findByText('Valentina’s order is in the kitchen.')).toBeInTheDocument();
     expect(panel.getByLabelText('Order for')).toHaveValue('');
 
-    expect(screen.getByRole('button', { name: /^Cook\s*4\s*waiting$/ })).toBeInTheDocument();
-    await becomes(user, 'Cook');
+    await changeTo(user, 'Cook');
     const card = within(await screen.findByRole('listitem', { name: 'Order for Valentina' }));
     expect(card.getByText('Classic burger')).toHaveTextContent('2 Classic burger');
     await user.click(card.getByRole('button', { name: 'Ready' }));
     await waitFor(() => expect(ticket('Valentina')).not.toBeInTheDocument());
 
-    await becomes(user, 'Waiter');
+    await changeTo(user, 'Waiter');
     await user.click(within(await screen.findByRole('listitem', { name: 'Order for Valentina' })).getByRole('button', { name: 'Delivered' }));
     await waitFor(() => expect(ticket('Valentina')).not.toBeInTheDocument());
     expect(screen.getByText('Valentina')).toBeInTheDocument(); // now under "Last handed over"
@@ -115,7 +127,7 @@ describe('an order from the counter to the customer', () => {
   });
 
   it('does not send, or lose, an order without a name', async () => {
-    const { user, store } = start('/cashier');
+    const { user, store } = start('/sign-in');
     const create = vi.spyOn(store, 'createOrder');
     await signIn(user);
     await user.click(await screen.findByRole('button', { name: 'Lunch & dinner' }));
@@ -130,7 +142,7 @@ describe('an order from the counter to the customer', () => {
   it('keeps the order on screen when sending fails', async () => {
     const store = createDemoStore();
     store.createOrder = () => Promise.reject(new Error('offline'));
-    const { user } = start('/cashier', store);
+    const { user } = start('/sign-in', store);
     await signIn(user);
     await user.click(await screen.findByRole('button', { name: 'Lunch & dinner' }));
     await user.click(screen.getByRole('button', { name: /^Add Fries/ }));
@@ -141,7 +153,7 @@ describe('an order from the counter to the customer', () => {
   });
 
   it('cancels without deleting the record, and can be undone', async () => {
-    const { user, store } = start('/kitchen');
+    const { user, store } = start('/sign-in');
     await signIn(user, 'cook@demo.test');
     await screen.findByRole('heading', { name: '3 to cook' });
     await user.click(within(ticket('Bruno')).getByRole('button', { name: 'Cancel' }));
@@ -154,7 +166,7 @@ describe('an order from the counter to the customer', () => {
   });
 
   it('shows in the kitchen an order that another tab sent', async () => {
-    const { user } = start('/kitchen');
+    const { user } = start('/sign-in');
     await signIn(user, 'cook@demo.test');
     await screen.findByRole('heading', { name: '3 to cook' });
     await createDemoStore().createOrder({ client: 'Other tab', items: [{ productId: 'p7', name: 'Fries', price: 5, qty: 1 }] });
@@ -165,7 +177,7 @@ describe('an order from the counter to the customer', () => {
 
 describe('admin', () => {
   it('adds, edits, deletes and restores a product', async () => {
-    const { user } = start('/admin/products');
+    const { user } = start('/sign-in');
     await signIn(user, 'admin@demo.test');
     await user.click(await screen.findByRole('button', { name: 'Add product' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -188,8 +200,9 @@ describe('admin', () => {
   });
 
   it('adds a person who can then sign in, and refuses a repeated email', async () => {
-    const { user, store } = start('/admin/staff');
+    const { user, store } = start('/sign-in');
     await signIn(user, 'admin@demo.test');
+    await user.click(await screen.findByRole('link', { name: 'Staff' }));
     await user.click(await screen.findByRole('button', { name: 'Add person' }));
     await user.type(screen.getByLabelText('Name'), 'Sam');
     await user.type(screen.getByLabelText('Email'), 'cook@demo.test');
