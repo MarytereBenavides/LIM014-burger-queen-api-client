@@ -74,8 +74,12 @@
 .stations a { display: grid; place-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 750; text-decoration: none; }
 .stations a:hover { background: rgba(11, 16, 51, 0.1); }
 .stations a[aria-current='page'], .stations a.active { background: var(--ink); color: var(--paper); }
+/* The admin's four stations need the room; the other roles have the bar to themselves. */
+@media (max-width: 1019px) {
+  .shell:not(.shell--solo) .bar__who { display: none; }
+}
 @media (min-width: 720px) and (max-width: 919px) {
-  .bar .logo span, .bar__who { display: none; }
+  .shell:not(.shell--solo) .logo span { display: none; }
 }
 @media (max-width: 719px) {
   .bar { gap: 8px; }
