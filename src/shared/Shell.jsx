@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
 import { useStore } from '../data/StoreContext.jsx';
 import { useAuth } from '../modules/auth/AuthContext.jsx';
 import { Logo } from './Logo.jsx';
@@ -14,7 +14,6 @@ export function Shell() {
   const store = useStore();
   const { user, signOut } = useAuth();
   const toast = useToast();
-  const navigate = useNavigate();
   const stations = user.role === 'admin' ? [...STATIONS, { to: '/admin', label: 'Admin' }] : STATIONS;
 
   return (
@@ -41,11 +40,7 @@ export function Shell() {
           <button
             type="button"
             className="link-btn"
-            onClick={() => {
-              // Leave first: signing out here would send this screen to the sign-in form.
-              navigate('/');
-              signOut();
-            }}
+            onClick={signOut}
           >
             Sign out
           </button>

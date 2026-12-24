@@ -37,7 +37,7 @@ describe('signing in', () => {
     const { user, store } = start('/cashier');
     await signIn(user);
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
-    expect(await screen.findByRole('button', { name: 'Try the demo' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Start your shift' })).toBeInTheDocument();
     expect(await store.currentUser()).toBeNull();
   });
 

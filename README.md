@@ -2,7 +2,9 @@
 
 A web app for a burger restaurant. The cashier takes the order on a tablet, the kitchen sees it at once, and the counter calls the customer when it is ready.
 
-It started in 2021 as a pair project at [Laboratoria](https://www.laboratoria.la/), a web development bootcamp in Latin America. I redesigned and rebuilt it in December 2026. The restaurant is fictional, from the brief we were given.
+It started in 2021 as a pair project at [Laboratoria](https://www.laboratoria.la/), a web development bootcamp in Latin America. I redesigned and rebuilt it in December 2026, working with Claude Code. The restaurant is fictional, from the brief we were given.
+
+![The order screen on a tablet: illustrated menu on the left, the order and its total on the right](docs/order.png)
 
 ## Try it
 
@@ -27,6 +29,10 @@ To see the live part, open two tabs, one on **Order** and one on **Kitchen**. Se
 - **Pickup:** customer names large enough to read from across the counter, with how long each order took to cook.
 - **Admin:** add, edit and delete products and staff.
 - **Undo:** marking an order ready, delivered or canceled can be taken back. A canceled order keeps its record.
+
+| Kitchen | Pickup |
+| --- | --- |
+| ![Three kitchen tickets, white, yellow and red by waiting time](docs/kitchen.png) | ![A customer name in large letters with a Delivered button](docs/pickup.png) |
 
 It works from phones to desktop, with the tablet as the main size. Every control can be reached with the keyboard and has a text name, colors meet WCAG AA contrast, and motion turns off for people who ask their device for less of it.
 

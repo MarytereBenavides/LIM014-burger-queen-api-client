@@ -132,7 +132,7 @@
 .total strong { font: 400 3.4rem/1 var(--display); color: var(--yolk); }
 .btn--send { width: 100%; min-height: 68px; font-size: 1.2rem; background: var(--yolk); color: var(--ink); --focus: var(--paper); }
 .btn--send:hover { background: #ffe24d; }
-.panel__close { align-self: flex-start; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.panel__close { align-self: flex-start; padding: 0; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 .open-panel {
   position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); min-height: 60px; padding: 0 22px;
