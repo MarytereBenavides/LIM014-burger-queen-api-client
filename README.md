@@ -61,7 +61,7 @@ npm run build
 
 ## What changed since 2021
 
-The earlier code is kept in the [`first-version`](https://github.com/MarytereBenavides/LIM014-burger-queen-api-client/tree/first-version) tag.
+The earlier code is kept in the [`first-version`](https://github.com/MarytereBenavides/LIM014-burger-queen-api-client/tree/first-version) branch.
 
 | Before | Now |
 | --- | --- |
