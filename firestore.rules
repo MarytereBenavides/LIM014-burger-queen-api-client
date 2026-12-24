@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Only people with a record in users/{their uid} get in. Orders are never deleted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function isCrew() {
+      return request.auth != null && exists(me());
+    }
+    function isAdmin() {
+      return isCrew() && get(me()).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if isAdmin();
+    }
+    match /products/{id} {
+      allow read: if isCrew();
+      allow write: if isAdmin();
+    }
+    match /orders/{id} {
+      allow read, update: if isCrew();
+      allow create: if isCrew()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow delete: if false;
+    }
+  }
+}
