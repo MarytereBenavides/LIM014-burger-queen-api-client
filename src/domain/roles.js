@@ -1,9 +1,9 @@
 /** Who works where. Each role has one station; the admin can open all of them. */
 export const ROLES = {
   cashier: { label: 'Cashier', job: 'Takes the order', home: '/cashier' },
-  cook: { label: 'Cook', job: 'Makes it in the kitchen', home: '/kitchen' },
+  cook: { label: 'Cook', job: 'Makes it', home: '/kitchen' },
   waiter: { label: 'Waiter', job: 'Hands it over', home: '/pickup' },
-  admin: { label: 'Admin', job: 'Runs the menu and the staff', home: '/admin' },
+  admin: { label: 'Admin', job: 'Menu and staff', home: '/admin' },
 };
 
 export const STATIONS = [
