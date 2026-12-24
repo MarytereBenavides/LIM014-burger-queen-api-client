@@ -32,7 +32,7 @@ The sign-in form works too. The password is `demo` for all four.
 
 | Kitchen | Pickup |
 | --- | --- |
-| ![Three kitchen tickets, white, yellow and red by waiting time](docs/kitchen.png) | ![A customer name in large letters with a Delivered button](docs/pickup.png) |
+| ![Three kitchen tickets, white, yellow and red by waiting time](docs/kitchen.png) | ![Two customer names in large letters, each with a Delivered button](docs/pickup.png) |
 
 It works from phones to desktop, with the tablet as the main size. Every control can be reached with the keyboard and has a text name, colors meet WCAG AA contrast, and motion turns off for people who ask their device for less of it.
 
