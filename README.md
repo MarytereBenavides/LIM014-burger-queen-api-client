@@ -8,12 +8,7 @@ It started in 2021 as a pair project at [Laboratoria](https://www.laboratoria.la
 
 ## Try it
 
-```sh
-npm install
-npm start
-```
-
-Press **Try the demo**. It needs no account and no server: the data is made up and stays in your browser.
+**[Open the live demo](https://lim-014-burger-queen-api-client.vercel.app)** and press **Try the demo**. It needs no account and no server: the data is made up and stays in your browser.
 
 To see the live part, open two tabs, one on **Order** and one on **Kitchen**. Send an order and it shows up in the other tab.
 
@@ -51,6 +46,8 @@ src/
 Screens only talk to a store, so the demo and Firebase are interchangeable.
 
 ```sh
+npm install
+npm start       # the app, on your computer
 npm test        # rules, and the full path of an order across the screens
 npm run build
 ```
@@ -63,6 +60,8 @@ npm run build
 4. Publish `firestore.rules`, so only the staff can read or write.
 
 ## What changed since 2021
+
+The earlier code is kept in the [`first-version`](https://github.com/MarytereBenavides/LIM014-burger-queen-api-client/tree/first-version) tag.
 
 | Before | Now |
 | --- | --- |
