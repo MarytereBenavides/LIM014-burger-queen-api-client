@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { App } from '../App.jsx';
-import { createDemoStore } from '../data/demoStore.js';
+import { createDemoStore, DATA_KEY } from '../data/demoStore.js';
 
 function start(path = '/', store = createDemoStore()) {
   render(
@@ -13,23 +13,23 @@ function start(path = '/', store = createDemoStore()) {
   return { user: userEvent.setup(), store };
 }
 
-async function signIn(user, email = 'crew@demo.test', password = 'demo') {
+async function signIn(user, email = 'cashier@demo.test', password = 'demo') {
   await user.type(await screen.findByLabelText('Email'), email);
   await user.type(screen.getByLabelText('Password'), password);
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
-const goTo = async (user, name) => user.click(await screen.findByRole('link', { name }));
+const becomes = async (user, role) => user.click(await screen.findByRole('button', { name: new RegExp(`^${role}`) }));
 const ticket = (name) => screen.queryByRole('listitem', { name: `Order for ${name}` });
 
 describe('signing in', () => {
   it('asks for a session, explains a wrong password, and returns to the page that was asked for', async () => {
     const { user } = start('/kitchen');
-    await signIn(user, 'crew@demo.test', 'nope');
+    await signIn(user, 'cook@demo.test', 'nope');
     expect(await screen.findByRole('alert')).toHaveTextContent('That password is not right');
     await user.clear(screen.getByLabelText('Email'));
     await user.clear(screen.getByLabelText('Password'));
-    await signIn(user);
+    await signIn(user, 'cook@demo.test');
     expect(await screen.findByRole('heading', { name: '3 to cook' })).toBeInTheDocument();
   });
 
@@ -41,16 +41,46 @@ describe('signing in', () => {
     expect(await store.currentUser()).toBeNull();
   });
 
-  it('keeps the crew out of admin', async () => {
-    const { user } = start('/admin/products');
-    await signIn(user);
-    expect(await screen.findByRole('button', { name: 'Send to kitchen' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+});
+
+describe('roles', () => {
+  const SCREENS = { '/cashier': 'Take an order', '/kitchen': '3 to cook', '/pickup': 'Ready to hand over', '/admin/products': 'Menu' };
+  const HOME = { cashier: '/cashier', cook: '/kitchen', waiter: '/pickup' };
+  const everyPair = Object.keys(HOME).flatMap((role) => Object.keys(SCREENS).map((path) => [role, path]));
+
+  it.each(everyPair)('a %s who types the address %s only gets their own screen', async (role, path) => {
+    const store = createDemoStore();
+    await store.enterAs(role);
+    start(path, store);
+    expect(await screen.findByRole('heading', { level: 1, name: SCREENS[HOME[role]] })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Stations' })).not.toBeInTheDocument();
+  });
+
+  it.each(Object.entries(SCREENS))('the admin can open %s', async (path, title) => {
+    const store = createDemoStore();
+    await store.enterAs('admin');
+    start(path, store);
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+  });
+
+  it.each([['Cashier', 'Take an order'], ['Cook', '3 to cook'], ['Waiter', 'Ready to hand over'], ['Admin', 'Menu']])(
+    'one press on the first page starts the demo as %s',
+    async (role, title) => {
+      const { user } = start('/');
+      await becomes(user, role);
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    },
+  );
+
+  it('brings back the sample account of a role that has nobody left', async () => {
+    const store = createDemoStore();
+    await store.deleteStaff('u3');
+    await expect(store.enterAs('cook')).resolves.toMatchObject({ email: 'cook@demo.test' });
   });
 });
 
 describe('an order from the counter to the customer', () => {
-  it('goes through order, kitchen and pickup', async () => {
+  it('goes from the cashier to the cook to the waiter', async () => {
     const { user, store } = start('/cashier');
     await signIn(user);
     await user.click(await screen.findByRole('button', { name: 'Lunch & dinner' }));
@@ -66,14 +96,15 @@ describe('an order from the counter to the customer', () => {
     expect(await screen.findByText('Valentina’s order is in the kitchen.')).toBeInTheDocument();
     expect(panel.getByLabelText('Order for')).toHaveValue('');
 
-    await goTo(user, 'Kitchen');
-    const card = within(ticket('Valentina'));
+    expect(screen.getByRole('button', { name: /^Cook\s*4\s*waiting$/ })).toBeInTheDocument();
+    await becomes(user, 'Cook');
+    const card = within(await screen.findByRole('listitem', { name: 'Order for Valentina' }));
     expect(card.getByText('Classic burger')).toHaveTextContent('2 Classic burger');
     await user.click(card.getByRole('button', { name: 'Ready' }));
     await waitFor(() => expect(ticket('Valentina')).not.toBeInTheDocument());
 
-    await goTo(user, 'Pickup');
-    await user.click(within(ticket('Valentina')).getByRole('button', { name: 'Delivered' }));
+    await becomes(user, 'Waiter');
+    await user.click(within(await screen.findByRole('listitem', { name: 'Order for Valentina' })).getByRole('button', { name: 'Delivered' }));
     await waitFor(() => expect(ticket('Valentina')).not.toBeInTheDocument());
     expect(screen.getByText('Valentina')).toBeInTheDocument(); // now under "Last handed over"
 
@@ -111,7 +142,7 @@ describe('an order from the counter to the customer', () => {
 
   it('cancels without deleting the record, and can be undone', async () => {
     const { user, store } = start('/kitchen');
-    await signIn(user);
+    await signIn(user, 'cook@demo.test');
     await screen.findByRole('heading', { name: '3 to cook' });
     await user.click(within(ticket('Bruno')).getByRole('button', { name: 'Cancel' }));
     expect(await screen.findByRole('heading', { name: '2 to cook' })).toBeInTheDocument();
@@ -124,10 +155,10 @@ describe('an order from the counter to the customer', () => {
 
   it('shows in the kitchen an order that another tab sent', async () => {
     const { user } = start('/kitchen');
-    await signIn(user);
+    await signIn(user, 'cook@demo.test');
     await screen.findByRole('heading', { name: '3 to cook' });
     await createDemoStore().createOrder({ client: 'Other tab', items: [{ productId: 'p7', name: 'Fries', price: 5, qty: 1 }] });
-    window.dispatchEvent(new StorageEvent('storage', { key: 'burger-queen:demo' }));
+    window.dispatchEvent(new StorageEvent('storage', { key: DATA_KEY }));
     expect(await screen.findByRole('heading', { name: '4 to cook' })).toBeInTheDocument();
   });
 });
@@ -161,13 +192,14 @@ describe('admin', () => {
     await signIn(user, 'admin@demo.test');
     await user.click(await screen.findByRole('button', { name: 'Add person' }));
     await user.type(screen.getByLabelText('Name'), 'Sam');
-    await user.type(screen.getByLabelText('Email'), 'crew@demo.test');
+    await user.type(screen.getByLabelText('Email'), 'cook@demo.test');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByRole('alert')).toHaveTextContent('already uses that email');
     await user.clear(screen.getByLabelText('Email'));
     await user.type(screen.getByLabelText('Email'), 'sam@demo.test');
+    await user.selectOptions(screen.getByLabelText('Role'), 'Waiter');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('sam@demo.test')).toBeInTheDocument();
-    await expect(store.signIn('sam@demo.test', 'demo')).resolves.toMatchObject({ role: 'crew' });
+    await expect(store.signIn('sam@demo.test', 'demo')).resolves.toMatchObject({ role: 'waiter' });
   });
 });

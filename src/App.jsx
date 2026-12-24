@@ -22,10 +22,16 @@ export function App({ store }) {
             <Route path="sign-in" element={<SignInScreen />} />
             <Route element={<RequireAuth />}>
               <Route element={<Shell />}>
-                <Route path="cashier" element={<CashierScreen />} />
-                <Route path="kitchen" element={<KitchenScreen />} />
-                <Route path="pickup" element={<PickupScreen />} />
-                <Route element={<RequireAuth role="admin" />}>
+                <Route element={<RequireAuth station="cashier" />}>
+                  <Route path="cashier" element={<CashierScreen />} />
+                </Route>
+                <Route element={<RequireAuth station="cook" />}>
+                  <Route path="kitchen" element={<KitchenScreen />} />
+                </Route>
+                <Route element={<RequireAuth station="waiter" />}>
+                  <Route path="pickup" element={<PickupScreen />} />
+                </Route>
+                <Route element={<RequireAuth station="admin" />}>
                   <Route path="admin" element={<AdminLayout />}>
                     <Route index element={<Navigate to="products" replace />} />
                     <Route path="products" element={<ProductsScreen />} />

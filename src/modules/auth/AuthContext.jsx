@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useStore } from '../../data/StoreContext.jsx';
+import { canOpen, homeOf } from '../../domain/roles.js';
 import { Loading } from '../../shared/States.jsx';
 
 const AuthContext = createContext(null);
@@ -29,21 +30,23 @@ export function AuthProvider({ children }) {
     },
     [store],
   );
+  /** Demo only: start as a role, without the form. */
+  const enterAs = useCallback(async (role) => setUser(await store.enterAs(role)), [store]);
   const signOut = useCallback(async () => {
     await store.signOut();
     setUser(null);
   }, [store]);
 
-  const value = useMemo(() => ({ user, signIn, signOut }), [user, signIn, signOut]);
+  const value = useMemo(() => ({ user, signIn, enterAs, signOut }), [user, signIn, enterAs, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** Route guard. With `role`, only that role gets in and the rest go to the order screen. */
-export function RequireAuth({ role }) {
+/** Route guard. With `station`, only who works there gets in, and the rest go to their own screen. */
+export function RequireAuth({ station }) {
   const { user } = useAuth();
   const location = useLocation();
   if (user === undefined) return <Loading what="your session" />;
   if (!user) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
-  if (role && user.role !== role) return <Navigate to="/cashier" replace />;
+  if (station && !canOpen(user.role, station)) return <Navigate to={homeOf(user.role)} replace />;
   return <Outlet />;
 }

@@ -1,31 +1,31 @@
 import { NavLink, Outlet } from 'react-router';
 import { useStore } from '../data/StoreContext.jsx';
+import { stationsFor } from '../domain/roles.js';
 import { useAuth } from '../modules/auth/AuthContext.jsx';
+import { DemoBar } from './DemoBar.jsx';
 import { Logo } from './Logo.jsx';
 import { useToast } from './Toast.jsx';
-
-const STATIONS = [
-  { to: '/cashier', label: 'Order' },
-  { to: '/kitchen', label: 'Kitchen' },
-  { to: '/pickup', label: 'Pickup' },
-];
 
 export function Shell() {
   const store = useStore();
   const { user, signOut } = useAuth();
   const toast = useToast();
-  const stations = user.role === 'admin' ? [...STATIONS, { to: '/admin', label: 'Admin' }] : STATIONS;
+  const stations = stationsFor(user.role);
+  const hasNav = stations.length > 1;
 
   return (
-    <div className="shell">
+    <div className={hasNav ? 'shell' : 'shell shell--solo'}>
       <a className="skip" href="#content">Skip to content</a>
+      {store.isDemo && <DemoBar />}
       <header className="bar">
         <Logo />
-        <nav className="stations" aria-label="Stations">
-          {stations.map((s) => (
-            <NavLink key={s.to} to={s.to}>{s.label}</NavLink>
-          ))}
-        </nav>
+        {hasNav && (
+          <nav className="stations" aria-label="Stations">
+            {stations.map((s) => (
+              <NavLink key={s.to} to={s.to}>{s.label}</NavLink>
+            ))}
+          </nav>
+        )}
         <div className="bar__end">
           {store.isDemo && (
             <button
@@ -37,13 +37,8 @@ export function Shell() {
               Demo data <span>Reset</span>
             </button>
           )}
-          <button
-            type="button"
-            className="link-btn"
-            onClick={signOut}
-          >
-            Sign out
-          </button>
+          {!store.isDemo && <span className="bar__who">{user.name}</span>}
+          <button type="button" className="link-btn" onClick={signOut}>Sign out</button>
         </div>
       </header>
       <main id="content" tabIndex={-1}>

@@ -8,14 +8,18 @@ It started in 2021 as a pair project at [Laboratoria](https://www.laboratoria.la
 
 ## Try it
 
-**[Open the live demo](https://lim-014-burger-queen-api-client.vercel.app)** and press **Try the demo**. It needs no account and no server: the data is made up and stays in your browser.
+**[Open the live demo](https://lim-014-burger-queen-api-client.vercel.app)** and choose who you are. It needs no account and no server: the data is made up and stays in your browser.
 
-To see the live part, open two tabs, one on **Order** and one on **Kitchen**. Send an order and it shows up in the other tab.
+To follow one order, start as the **Cashier** and send it, then press **Cook** at the top and mark it ready, then press **Waiter** and hand it over. To see it arrive live, open the cashier and the cook in two tabs.
 
-| Demo account | Password | Can open |
+The sign-in form works too. The password is `demo` for all four.
+
+| Role | Demo account | Can open |
 | --- | --- | --- |
-| `crew@demo.test` | `demo` | Order, kitchen, pickup |
-| `admin@demo.test` | `demo` | Everything, plus menu and staff |
+| Cashier | `cashier@demo.test` | Order |
+| Cook | `cook@demo.test` | Kitchen |
+| Waiter | `waiter@demo.test` | Pickup |
+| Admin | `admin@demo.test` | All of them, plus the menu and the staff |
 
 ## What it does
 
@@ -23,6 +27,7 @@ To see the live part, open two tabs, one on **Order** and one on **Kitchen**. Se
 - **Kitchen:** orders from oldest to newest, each with a timer. The ticket turns yellow at 5 minutes and red at 10.
 - **Pickup:** customer names large enough to read from across the counter, with how long each order took to cook.
 - **Admin:** add, edit and delete products and staff.
+- **Roles:** each person opens only their own station, even by typing the address of another one.
 - **Undo:** marking an order ready, delivered or canceled can be taken back. A canceled order keeps its record.
 
 | Kitchen | Pickup |
@@ -37,7 +42,7 @@ React 19, React Router and Vite, in JavaScript with plain CSS. Tests run on Vite
 
 ```
 src/
-  domain/    cart and order rules, with no React in them
+  domain/    cart, order and role rules, with no React in them
   data/      two stores with the same methods: demo (browser) and Firebase
   modules/   one folder per station: cashier, chef, waiter, admin, auth, welcome
   shared/    frame, illustrations, messages with undo
@@ -56,8 +61,8 @@ npm run build
 
 1. Copy `.env.example` to `.env.local`, set `VITE_DATA_SOURCE=firebase` and fill in your project's values.
 2. Turn on email and password sign-in, and create the accounts in the Firebase console.
-3. For each account, add a document `users/{uid}` with `name`, `email` and `role` (`admin` or `crew`).
-4. Publish `firestore.rules`, so only the staff can read or write.
+3. For each account, add a document `users/{uid}` with `name`, `email` and `role` (`cashier`, `cook`, `waiter` or `admin`).
+4. Publish `firestore.rules`, so each role can read and write only what its station needs.
 
 ## What changed since 2021
 
@@ -67,6 +72,7 @@ The earlier code is kept in the [`first-version`](https://github.com/MarytereBen
 | --- | --- |
 | An order without a name was lost, and the screen said it was sent | The name is required, and errors say what to fix |
 | The kitchen had to reload to see new orders, in no fixed order | Orders arrive live, oldest first, with a timer |
+| Any account could open every station | One role for each station: cashier, cook, waiter and admin |
 | Canceling erased the order | The record stays, and it can be undone |
 | Adding a product said "Done" but saved nothing; edit, delete and staff did nothing | All of them work |
 | "Log out" went to the home page with the session still open | It ends the session |

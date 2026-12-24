@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
-import { DEMO_PASSWORD } from '../../data/sample.js';
+import { DEMO_PASSWORD, DEMO_STAFF } from '../../data/sample.js';
 import { useStore } from '../../data/StoreContext.jsx';
+import { homeOf, ROLES } from '../../domain/roles.js';
 import { FoodArt } from '../../shared/FoodArt.jsx';
 import { Logo } from '../../shared/Logo.jsx';
 import { useAuth } from './AuthContext.jsx';
-
-const DEMO_ACCOUNTS = [
-  { label: 'Crew', email: 'crew@demo.test', can: 'Order, kitchen and pickup' },
-  { label: 'Admin', email: 'admin@demo.test', can: 'Everything, plus menu and staff' },
-];
 
 export function SignInScreen() {
   const store = useStore();
@@ -24,7 +20,7 @@ export function SignInScreen() {
     if (error) alert.current?.focus();
   }, [error]);
 
-  if (user) return <Navigate to={from ?? '/cashier'} replace />;
+  if (user) return <Navigate to={from ?? homeOf(user.role)} replace />;
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -67,7 +63,7 @@ export function SignInScreen() {
         {store.isDemo && (
           <section className="demo-accounts" aria-label="Demo accounts">
             <p>This is a demo with made-up data. Pick an account to fill in the form:</p>
-            {DEMO_ACCOUNTS.map((a) => (
+            {DEMO_STAFF.map((a) => (
               <button
                 key={a.email}
                 type="button"
@@ -76,7 +72,7 @@ export function SignInScreen() {
                   setForm({ email: a.email, password: DEMO_PASSWORD });
                 }}
               >
-                <strong>{a.label}</strong> {a.can}
+                <strong>{ROLES[a.role].label}</strong> {ROLES[a.role].job}
               </button>
             ))}
           </section>

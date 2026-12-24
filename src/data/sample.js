@@ -3,6 +3,12 @@ import { SAMPLE_PRODUCTS } from './menu.js';
 
 // Everything here is made up for the demo.
 export const DEMO_PASSWORD = 'demo';
+export const DEMO_STAFF = [
+  { id: 'u2', name: 'Demo cashier', email: 'cashier@demo.test', role: 'cashier' },
+  { id: 'u3', name: 'Demo cook', email: 'cook@demo.test', role: 'cook' },
+  { id: 'u4', name: 'Demo waiter', email: 'waiter@demo.test', role: 'waiter' },
+  { id: 'u1', name: 'Demo admin', email: 'admin@demo.test', role: 'admin' },
+];
 
 const MIN = 60_000;
 const line = (id, qty) => {
@@ -13,10 +19,7 @@ const line = (id, qty) => {
 export function sampleData(now = Date.now()) {
   return {
     products: SAMPLE_PRODUCTS,
-    staff: [
-      { id: 'u1', name: 'Demo admin', email: 'admin@demo.test', role: 'admin' },
-      { id: 'u2', name: 'Demo crew', email: 'crew@demo.test', role: 'crew' },
-    ],
+    staff: DEMO_STAFF,
     orders: [
       order('o1', 101, 'Rosa', STATUS.delivered, now - 38 * MIN, [line('p5', 1), line('p11', 1)], 7, 9),
       order('o2', 102, 'Mateo', STATUS.ready, now - 14 * MIN, [line('p6', 2), line('p7', 1), line('p12', 1)], 9),

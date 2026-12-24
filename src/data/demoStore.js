@@ -1,7 +1,8 @@
 import { buildOrder, moveOrder } from '../domain/orders.js';
-import { DEMO_PASSWORD, sampleData } from './sample.js';
+import { DEMO_PASSWORD, DEMO_STAFF, sampleData } from './sample.js';
 
-const DATA_KEY = 'burger-queen:demo';
+// The number goes up when the shape of the data changes, so a browser that kept old data starts fresh.
+export const DATA_KEY = 'burger-queen:demo:2';
 const SESSION_KEY = 'burger-queen:session';
 
 // Some browsers block storage (private windows, embedded pages). The demo then lives in memory.
@@ -84,6 +85,12 @@ export function createDemoStore() {
       const user = read().staff.find((u) => u.email === email.trim().toLowerCase());
       if (!user) throw new Error('No account uses that email. Try one of the demo accounts below.');
       if (password !== DEMO_PASSWORD) throw new Error('That password is not right. In the demo it is "demo".');
+      tab.set(SESSION_KEY, user.id);
+      return user;
+    },
+    /** One press in as a role. If the admin deleted everyone with it, its sample account comes back. */
+    async enterAs(role) {
+      const user = read().staff.find((u) => u.role === role) ?? upsert('staff', DEMO_STAFF.find((u) => u.role === role));
       tab.set(SESSION_KEY, user.id);
       return user;
     },

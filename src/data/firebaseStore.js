@@ -4,11 +4,13 @@ import {
   addDoc, collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, setDoc, Timestamp, updateDoc,
 } from 'firebase/firestore';
 import { buildOrder, moveOrder } from '../domain/orders.js';
+import { isRole } from '../domain/roles.js';
 
 const SIGN_IN_ERRORS = {
   'auth/invalid-email': 'That does not look like an email address.',
   'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.',
   'app/no-staff-record': 'This account is not on the staff list. Ask an admin to add it.',
+  'app/no-role': 'This account has no role yet. Ask an admin to choose one.',
   'auth/network-request-failed': 'No connection. Check the network and try again.',
 };
 
@@ -55,7 +57,8 @@ export function createFirebaseStore(config) {
     const found = await getDoc(doc(db, 'users', user.uid));
     if (!found.exists()) throw Object.assign(new Error('No staff record'), { code: 'app/no-staff-record' });
     const { name, role } = found.data();
-    return { id: user.uid, email: user.email, name: name ?? user.email, role: role || 'crew' };
+    if (!isRole(role)) throw Object.assign(new Error('No role'), { code: 'app/no-role' });
+    return { id: user.uid, email: user.email, name: name ?? user.email, role };
   };
 
   const save = async (name, { id, ...data }) => {

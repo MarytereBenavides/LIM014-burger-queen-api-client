@@ -1,11 +1,11 @@
 import { useCollection, useStore } from '../../data/StoreContext.jsx';
+import { ROLES } from '../../domain/roles.js';
 import { Loading, Problem } from '../../shared/States.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { EditorDialog } from './EditorDialog.jsx';
 import { useEditor } from './useEditor.js';
 
-const BLANK = { name: '', email: '', role: 'crew' };
-const ROLES = { crew: 'Crew', admin: 'Admin' };
+const BLANK = { name: '', email: '', role: 'cashier' };
 
 export function checkPerson(draft, staff = []) {
   const name = draft.name.trim();
@@ -50,7 +50,7 @@ export function StaffScreen() {
           return (
             <li key={p.id}>
               <span className="rows__main"><strong>{p.name}{isMe && ' (you)'}</strong><span>{p.email}</span></span>
-              <span className="rows__price">{ROLES[p.role] ?? 'Crew'}</span>
+              <span className="rows__price">{ROLES[p.role]?.label ?? 'No role'}</span>
               <button type="button" className="link-btn" aria-label={`Edit ${p.name}`} onClick={() => editor.open(p)}>Edit</button>
               {!isMe && (
                 <button type="button" className="link-btn link-btn--danger" aria-label={`Delete ${p.name}`} onClick={() => editor.drop(p)}>Delete</button>
@@ -66,8 +66,8 @@ export function StaffScreen() {
           <label className="field">
             Role
             <select name="role" value={draft.role} onChange={editor.change} disabled={draft.email === user.email}>
-              <option value="crew">Crew: order, kitchen and pickup</option>
-              <option value="admin">Admin: everything</option>
+              {!ROLES[draft.role] && <option value={draft.role ?? ''}>Choose a role</option>}
+              {Object.entries(ROLES).map(([role, r]) => <option key={role} value={role}>{r.label}</option>)}
             </select>
           </label>
         </EditorDialog>
