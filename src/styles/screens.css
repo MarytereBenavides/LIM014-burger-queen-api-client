@@ -65,9 +65,12 @@
   .bar .logo span { display: none; }
 }
 @media (max-width: 719px) {
-  .bar .logo { font-size: 1.15rem; }
+  .bar { gap: 8px; }
+  .bar__end { gap: 0; }
+  .bar .link-btn { padding: 0 6px; }
+  .bar .logo { font-size: 1.15rem; gap: 8px; }
   .bar .logo svg { width: 28px; height: 24px; }
-  .demo-pill { font-size: 0; padding: 0 10px; box-shadow: none; }
+  .demo-pill { font-size: 0; padding: 0 6px; box-shadow: none; }
   .demo-pill span { font-size: 0.9rem; margin: 0; }
   .demo-pill span::after { content: ' demo'; }
   .stations {
@@ -119,11 +122,11 @@
 .lines { flex: 1; overflow-y: auto; min-height: 90px; }
 .lines li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'name sum' 'step drop'; gap: 6px 12px; padding: 12px 0; border-bottom: 2px solid rgba(255, 255, 255, 0.28); }
 .lines__name { grid-area: name; font-weight: 700; }
-.lines__sum { grid-area: sum; font-weight: 750; font-variant-numeric: tabular-nums; }
-.stepper { grid-area: step; display: flex; align-items: center; gap: 4px; margin-left: -4px; }
+.lines__sum { grid-area: sum; justify-self: end; font-weight: 750; font-variant-numeric: tabular-nums; }
+.stepper { grid-area: step; display: flex; align-items: center; gap: 4px; }
 .stepper button { width: 44px; height: 44px; border-radius: 50%; background: var(--cobalt-deep); font-size: 1.35rem; font-weight: 700; }
 .stepper span { min-width: 36px; text-align: center; font: 400 1.25rem/1 var(--display); }
-.lines__remove { grid-area: drop; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.lines__remove { grid-area: drop; justify-self: end; min-height: 44px; padding: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 .panel__foot { display: grid; gap: 12px; }
 .total { display: flex; align-items: baseline; justify-content: space-between; font-weight: 700; font-size: 1.1rem; }
 .total strong { font: 400 3.4rem/1 var(--display); color: var(--yolk); }
@@ -190,7 +193,7 @@
 .pickup h1 { font-size: 2.4rem; margin-bottom: 18px; }
 .calls { display: grid; gap: 14px; }
 .calls li { display: grid; gap: 4px 20px; padding: 20px; border-radius: var(--r-m); background: var(--paper); animation: rise 0.4s var(--pop); }
-.calls h2 { font-size: clamp(2.8rem, 9vw, 5rem); line-height: 0.95; overflow-wrap: anywhere; }
+.calls h2 { margin-bottom: 8px; font-size: clamp(2.8rem, 9vw, 5rem); line-height: 0.95; overflow-wrap: anywhere; }
 .calls p { font-size: 1.1rem; font-weight: 600; }
 .calls .calls__time { color: var(--ink-soft); font-size: 1rem; }
 .calls .btn { margin-top: 12px; min-height: 64px; font-size: 1.1rem; }

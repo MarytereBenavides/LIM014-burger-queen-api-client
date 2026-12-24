@@ -4,7 +4,7 @@ import { Empty, Loading, Problem } from '../../shared/States.jsx';
 import { useNow } from '../../shared/useNow.js';
 import { useOrderMoves } from '../../shared/useOrderMoves.js';
 
-const HEAT_LABEL = { fresh: 'On time', warm: 'Over 5 minutes', late: 'Over 10 minutes' };
+const HEAT_LABEL = { fresh: 'On time', warm: 'Over 5 min', late: 'Over 10 min' };
 
 export function KitchenScreen() {
   const { data: orders, error } = useCollection('orders');
