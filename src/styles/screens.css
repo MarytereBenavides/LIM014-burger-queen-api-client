@@ -171,7 +171,7 @@
 }
 @media (min-width: 720px) {
   .cashier { grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 420px); }
-  .menu { padding: 20px 24px 40px; }
+  .menu { padding: 20px 24px; }
   /* The menu scrolls on its own, so the total and the send button never leave the screen. */
   .shell:has(.cashier) { height: 100dvh; }
   .cashier { min-height: 0; grid-template-rows: minmax(0, 1fr); }
